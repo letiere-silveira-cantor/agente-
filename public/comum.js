@@ -62,7 +62,8 @@ function preencherDatas(select, datas, rotuloVazio) {
 /** Texto no formato do WhatsApp (*negrito*, _itálico_) para HTML seguro. */
 function whatsappParaNos(texto) {
   const frag = document.createDocumentFragment();
-  const padrao = /(\*[^*\n]+\*|_[^_\n]+_|https?:\/\/[^\s)]+)/g;
+  // _itálico_ só com o "_" fora de palavra: assim "@loja_x" e "@loja_y" não viram itálico.
+  const padrao = /(\*[^*\n]+\*|(?<![\p{L}\p{N}@._])_[^_\n]+_(?![\p{L}\p{N}_])|https?:\/\/[^\s)]+)/gu;
   let ultimo = 0;
   for (const m of texto.matchAll(padrao)) {
     frag.append(texto.slice(ultimo, m.index));

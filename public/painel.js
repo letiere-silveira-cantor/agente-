@@ -284,6 +284,10 @@ function mostrarPlano(plano) {
         ? `Lojas analisadas: ${plano.contasAnalisadas.map((c) => `@${c}`).join(", ")}`
         : "Nenhuma loja de referência pôde ser lida neste plano."),
     plano.avisos?.length ? el("p", { class: "avisos" }, plano.avisos.join(" · ")) : null,
+    el("div", { class: "acoes" },
+      el("a", { class: "botao primario pequeno", href: `/briefing.html?id=${encodeURIComponent(plano.id)}`, target: "_blank", rel: "noopener" },
+        "Abrir briefing (PDF / HTML)"),
+    ),
   );
 
   const anuncios = plano.bibliotecaDeAnuncios?.length

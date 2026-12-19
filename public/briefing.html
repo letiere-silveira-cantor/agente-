@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Briefing · RBTech</title>
+  <link rel="icon" type="image/png" href="/icone-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/briefing.css">
+</head>
+<body>
+  <div class="ferramentas nao-imprimir">
+    <a class="ferramenta" href="/">← Painel</a>
+    <span class="espaco"></span>
+    <button id="baixar-html" class="ferramenta" disabled>Baixar HTML</button>
+    <button id="salvar-pdf" class="ferramenta principal" disabled>Salvar em PDF</button>
+  </div>
+  <p class="dica nao-imprimir">No PDF: na janela de impressão, escolha <b>Salvar como PDF</b> (no iPhone, toque em Compartilhar e depois em Salvar em Arquivos).</p>
+
+  <article id="briefing" class="briefing">
+    <p class="estado">Carregando o plano…</p>
+  </article>
+
+  <div id="aviso" class="aviso nao-imprimir" role="status" hidden></div>
+  <script src="/comum.js"></script>
+  <script src="/briefing.js"></script>
+</body>
+</html>

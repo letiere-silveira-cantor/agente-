@@ -3,9 +3,10 @@ import { exigirLogin } from "../../src/auth.js";
 import { carregarRelatorio, listarRelatorios } from "../../src/armazenamento.js";
 import { carregarStories, listarStories } from "../../src/stories.js";
 import { carregarIdeia, listarIdeias } from "../../src/ideias.js";
+import { carregarPlano, listarPlanos } from "../../src/planos.js";
 
 /**
- * Histórico. ?tipo=stories, ?tipo=reels ou ?tipo=ideias.
+ * Histórico. ?tipo=stories, ?tipo=reels, ?tipo=ideias ou ?tipo=planos.
  * Sem ?data: lista as datas (ou ids). Com ?data=: devolve aquele item.
  */
 async function get_(request: Request): Promise<Response> {
@@ -19,8 +20,9 @@ async function get_(request: Request): Promise<Response> {
     stories: { listar: listarStories, carregar: carregarStories },
     reels: { listar: listarRelatorios, carregar: carregarRelatorio },
     ideias: { listar: listarIdeias, carregar: carregarIdeia },
+    planos: { listar: listarPlanos, carregar: carregarPlano },
   } as const;
-  if (tipo !== "stories" && tipo !== "reels" && tipo !== "ideias") {
+  if (tipo !== "stories" && tipo !== "reels" && tipo !== "ideias" && tipo !== "planos") {
     return Response.json({ erro: "tipo inválido" }, { status: 400 });
   }
 

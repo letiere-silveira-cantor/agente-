@@ -78,7 +78,8 @@ Fala: "..."
 *Legenda:* [pronta, com chamada para o WhatsApp e até 5 hashtags]`;
 }
 
-function novoId(agora: Date): string {
+/** Id por data e hora local, ex.: 2026-11-18T14-05-09. */
+export function novoId(agora: Date): string {
   const partes = new Intl.DateTimeFormat("en-CA", {
     timeZone: FUSO_HORARIO,
     year: "numeric",

@@ -19,6 +19,10 @@
     "api/ideias.ts": {
       "maxDuration": 300,
       "includeFiles": "config/**"
+    },
+    "api/planos.ts": {
+      "maxDuration": 300,
+      "includeFiles": "config/**"
     }
   },
   "crons": [

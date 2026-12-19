@@ -11,7 +11,7 @@ function abrirAba(nome) {
   try { localStorage.setItem("aba", nome); } catch {}
   if (!carregadas.has(nome)) {
     carregadas.add(nome);
-    ({ stories: iniciarStories, ideias: iniciarIdeias, prints: carregarPrints, reels: iniciarReels, config: carregarConfig })[nome]();
+    ({ stories: iniciarStories, ideias: iniciarIdeias, planos: iniciarPlanos, prints: carregarPrints, reels: iniciarReels, config: carregarConfig })[nome]();
   }
 }
 for (const botao of document.querySelectorAll(".abas button")) {
@@ -241,6 +241,121 @@ $("#ideia-gerar").addEventListener("click", (e) =>
     }
   }),
 );
+
+// ---------- plano de ação ----------
+
+/** Cada bloco do plano vira um cartão; stories, reels e anúncio podem ir para o gestor. */
+const BLOCOS_PLANO = [
+  { emoji: "🎯" },
+  { emoji: "🗓" },
+  { emoji: "📱", tipo: "story", rotulo: "Stories" },
+  { emoji: "🎬", tipo: "reels", rotulo: "Reels" },
+  { emoji: "💰", tipo: "outro", rotulo: "Tráfego pago" },
+  { emoji: "✅", tipo: "outro", rotulo: "Checklist" },
+];
+
+function mostrarPlano(plano) {
+  const secoes = plano.texto.split(/\n(?=\*(?:🎯|🗓|📱|🎬|💰|✅))/u).map((x) => x.trim()).filter(Boolean);
+  const cartoes = secoes.map((secao, i) => {
+    const bloco = BLOCOS_PLANO.find((b) => secao.startsWith(`*${b.emoji}`));
+    return el("div", { class: i === 0 ? "cartao hud" : "cartao" },
+      el("div", { class: "mensagem" }, whatsappParaNos(secao)),
+      el("div", { class: "acoes" },
+        el("button", { class: "botao pequeno", onclick: () => copiar(secao) }, "Copiar"),
+        bloco?.tipo ? botaoGestor(() => ({
+          tipo: bloco.tipo,
+          titulo: `${bloco.rotulo}: ${plano.objetivo}`.slice(0, 200),
+          conteudo: semAsteriscos(secao.replace(/^\*[^\n]*\*\n?/, "")),
+          origem: `Plano de ${rotuloIdeia(plano.id)}`,
+        })) : null,
+      ),
+    );
+  });
+
+  const pedido = [
+    `Objetivo: ${plano.objetivo}`,
+    plano.prazoDias ? `${plano.prazoDias} dia(s)` : "prazo automático",
+    plano.orcamento ? `verba: ${plano.orcamento}` : "verba sugerida pela IA",
+  ].join(" · ");
+  const cabecalho = el("div", {},
+    el("p", { class: "suave pequeno-texto" }, pedido),
+    el("p", { class: "suave pequeno-texto" },
+      plano.contasAnalisadas?.length
+        ? `Lojas analisadas: ${plano.contasAnalisadas.map((c) => `@${c}`).join(", ")}`
+        : "Nenhuma loja de referência pôde ser lida neste plano."),
+    plano.avisos?.length ? el("p", { class: "avisos" }, plano.avisos.join(" · ")) : null,
+  );
+
+  const anuncios = plano.bibliotecaDeAnuncios?.length
+    ? el("div", { class: "cartao" },
+        el("h3", {}, "Anúncios das lojas de referência"),
+        el("p", { class: "suave pequeno-texto" }, "O Instagram não libera os anúncios de outras lojas para robôs. Abra a Biblioteca de Anúncios da Meta para ver o que cada uma está anunciando agora."),
+        el("ul", { class: "fontes" }, plano.bibliotecaDeAnuncios.map((b) =>
+          el("li", {}, el("a", { href: b.url, target: "_blank", rel: "noopener noreferrer" }, `@${b.conta}`)))),
+      )
+    : null;
+  const fontes = plano.fontes?.length
+    ? el("div", { class: "cartao" },
+        el("h3", {}, "Fontes da pesquisa"),
+        el("ul", { class: "fontes" }, plano.fontes.map((f) =>
+          el("li", {}, el("a", { href: f.url, target: "_blank", rel: "noopener noreferrer" }, f.titulo)))),
+      )
+    : null;
+  $("#planos-conteudo").replaceChildren(cabecalho, ...cartoes, ...[anuncios, fontes].filter(Boolean));
+}
+
+async function carregarPlano(id) {
+  const alvo = $("#planos-conteudo");
+  if (!id) {
+    alvo.replaceChildren(el("div", { class: "vazio" }, "Nenhum plano ainda. Escreva o objetivo e toque em Gerar plano."));
+    return;
+  }
+  alvo.replaceChildren(el("div", { class: "carregando" }, "Carregando…"));
+  try {
+    mostrarPlano(await api(`/api/painel/historico?tipo=planos&data=${encodeURIComponent(id)}`));
+  } catch (e) {
+    alvo.replaceChildren(el("div", { class: "vazio" }, e.message));
+  }
+}
+
+async function iniciarPlanos(selecionar) {
+  const { datas } = await api("/api/painel/historico?tipo=planos").catch((e) => (avisar(e.message), { datas: [] }));
+  const select = $("#planos-data");
+  select.replaceChildren(
+    ...(datas.length ? datas.map((id) => el("option", { value: id }, rotuloIdeia(id))) : [el("option", { value: "" }, "Nenhum plano ainda")]),
+  );
+  if (selecionar) select.value = selecionar;
+  await carregarPlano(select.value);
+}
+
+$("#planos-data").addEventListener("change", (e) => carregarPlano(e.target.value));
+$("#plano-gerar").addEventListener("click", (e) => {
+  const objetivo = $("#plano-objetivo").value.trim();
+  if (!objetivo) {
+    avisar("Escreva o objetivo do plano");
+    $("#plano-objetivo").focus();
+    return;
+  }
+  comBotaoOcupado(e.target, "Analisando e montando… (2 a 4 min)", async () => {
+    $("#planos-conteudo").replaceChildren(el("div", { class: "carregando" }, "A IA está analisando as lojas de referência e montando o plano. Não feche a página."));
+    try {
+      const { plano } = await api("/api/planos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          objetivo,
+          prazoDias: Number($("#plano-prazo").value) || 0,
+          orcamento: $("#plano-orcamento").value,
+        }),
+      });
+      await iniciarPlanos(plano.id);
+      avisar("Plano pronto");
+    } catch (erro) {
+      await carregarPlano($("#planos-data").value);
+      throw erro;
+    }
+  });
+});
 
 // ---------- prints ----------
 

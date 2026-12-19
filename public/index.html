@@ -22,6 +22,7 @@
   <nav class="abas" role="tablist">
     <button role="tab" data-aba="stories" aria-selected="true">Stories</button>
     <button role="tab" data-aba="ideias">Ideias</button>
+    <button role="tab" data-aba="planos">Plano</button>
     <button role="tab" data-aba="prints">Prints</button>
     <button role="tab" data-aba="reels">Reels</button>
     <button role="tab" data-aba="config">Configurações</button>
@@ -50,6 +51,23 @@
       <p class="suave pequeno-texto">Em branco, a IA escolhe o assunto do momento. Leva de 1 a 3 minutos.</p>
       <div class="barra"><select id="ideias-data" aria-label="Ideias anteriores"></select></div>
       <div id="ideias-conteudo"></div>
+    </section>
+
+    <!-- PLANO DE AÇÃO -->
+    <section id="aba-planos" class="aba" hidden>
+      <h2>Plano de ação</h2>
+      <p class="suave">Diga o que você quer alcançar. A IA analisa o que as lojas de referência já fazem e monta a estratégia de <strong>stories, reels e tráfego pago</strong>, com cronograma e passo a passo.</p>
+      <label>Objetivo
+        <input type="text" id="plano-objetivo" maxlength="300" placeholder="Ex.: Black Friday, vender pro 13º, girar os seminovos, Dia das Mães…">
+      </label>
+      <div class="grade-numeros">
+        <label>Prazo em dias (opcional) <input type="number" id="plano-prazo" min="1" max="90" placeholder="Automático"></label>
+        <label>Verba de anúncio (opcional) <input type="text" id="plano-orcamento" maxlength="120" placeholder="Ex.: R$ 30 por dia"></label>
+      </div>
+      <button id="plano-gerar" class="botao primario largo">Gerar plano</button>
+      <p class="suave pequeno-texto">Sem prazo, a IA usa a data comercial. Leva de 2 a 4 minutos.</p>
+      <div class="barra"><select id="planos-data" aria-label="Planos anteriores"></select></div>
+      <div id="planos-conteudo"></div>
     </section>
 
     <!-- PRINTS -->
